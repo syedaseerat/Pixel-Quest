@@ -1,18 +1,71 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.1/dist/p5.sound.min.js"></script>
-    
-    
-    
-    <link rel="stylesheet" type="text/css" href="style.css">
-    <meta charset="utf-8" />
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#130e25">
+<title>Pixel Quest • The Blossom Trail</title>
+<style>
+*{box-sizing:border-box}
+html,body{padding:0;margin:0;background:#130e25;color:#fff1d4;overflow:hidden;font-family:monospace}
+body{display:flex;flex-direction:column;justify-content:center;align-items:center;width:100vw;height:100vh;height:100dvh;
+ background:radial-gradient(ellipse at 50% 45%,#40214c,#1a102e 60%,#100c1d)}
+canvas{display:block;image-rendering:pixelated;width:min(100vw,150vh,1500px);height:auto;
+ width:min(100vw,150dvh,1500px);max-height:100vh;max-height:100dvh;aspect-ratio:3/2;
+ touch-action:none;outline:none;box-shadow:0 12px 70px #070517c2}
+button.held{filter:brightness(1.6)}
+@media (pointer:coarse){
+ canvas{width:min(100vw,150dvh);height:auto;max-width:100vw;min-width:0}
+}
 
-  </head>
-  <body>
-    <main>
-    </main>
-    <script src="sketch.js"></script>
-  </body>
+
+</style>
+</head>
+<body>
+<noscript>Turn on JavaScript to play Pixel Quest.</noscript>
+<script>
+// This tiny offline adapter supplies the p5 drawing calls used by the sketch.
+// In the regular p5.js editor only the sketch itself is needed.
+let width=600, height=400, offlinePen;
+let hasOutline=false;
+function pixelDensity(){ /* The offline canvas always uses a one-to-one grid. */ }
+function createCanvas(w,h) {
+  const canvas = document.createElement("canvas");
+  canvas.width=width=w;
+  canvas.height=height=h;
+  document.body.appendChild(canvas);
+  offlinePen=canvas.getContext("2d");
+  offlinePen.lineCap="round";
+  return {elt:canvas};
+}
+function fill(r,g,b) {offlinePen.fillStyle="rgb("+r+","+g+","+b+")";}
+function rect(x,y,w,h){offlinePen.fillRect(x,y,w,h);}
+function noStroke(){hasOutline=false;}
+function stroke(r,g,b){offlinePen.strokeStyle="rgb("+r+","+g+","+b+")";hasOutline=true;}
+function strokeWeight(n){offlinePen.lineWidth=n;}
+function line(x1,y1,x2,y2){
+  if(!hasOutline) return;
+  offlinePen.beginPath();
+  offlinePen.moveTo(x1,y1);
+  offlinePen.lineTo(x2,y2);
+  offlinePen.stroke();
+}
+function random(a,b){return a+Math.random()*(b-a);}
+</script>
+<script src="sketch.js"></script>
+<script>
+// Match the sketch's target rate even on a 120 or 144 Hz monitor.
+setup();
+let nextFrameAt=0;
+function renderQuest(now) {
+  if (now + 0.25 >= nextFrameAt) {
+    draw();
+    nextFrameAt = Math.max(now, nextFrameAt + 1000/60);
+    if(nextFrameAt<=now) nextFrameAt=now+1000/60;
+  }
+  requestAnimationFrame(renderQuest);
+}
+requestAnimationFrame(renderQuest);
+</script>
+</body>
 </html>
